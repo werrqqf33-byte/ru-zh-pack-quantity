@@ -1,133 +1,448 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+    <meta name="description" content="中俄商品包装件数校验，在浏览器比较俄文商品标题与中文供货规格，支持两列表格和异常筛查。" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>中俄包装件数校验 · RU–ZH</title>
 <style>
 *{box-sizing:border-box}
-:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#142f30;background:#f5f6f2;line-height:1.55}
-body{margin:0}
-main{width:min(940px,92%);margin:clamp(22px,6vh,72px) auto}
-header,.examples,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header{justify-content:space-between;border-bottom:1px solid #cfd8d3;padding-bottom:18px}
-.brand{font-size:13px;letter-spacing:1.5px;font-weight:750}
-svg{width:34px;height:34px}
-select,input,button{font:inherit;color:inherit;border:1px solid #cbd6d1;border-radius:9px;background:white}
-button,select{padding:8px 13px;cursor:pointer;font-size:14px}
-button:hover{background:#e5f2eb;border-color:#1e735e}
-:focus-visible{outline:3px solid #39a389;outline-offset:3px}
-h1{font-size:clamp(26px,4.8vw,44px);line-height:1.18;letter-spacing:-.035em;margin:36px 0 12px}
-p{margin:0}
-.sub,footer,small,.examples{color:#496362}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:30px 0 20px}
-label{display:block;font-weight:650;min-width:0}
-input{width:100%;font-size:18px;font-weight:450;padding:16px 14px;display:block;margin:9px 0}
-small{display:block;overflow-wrap:anywhere;font-weight:450;font-size:14px}
-.result{background:#103e3b;color:#fff;padding:clamp(22px,4vw,38px);border-radius:18px;overflow-wrap:anywhere}
-#status{font-size:14px;font-weight:600;color:#b1e7d7}
-#answer{font-size:clamp(30px,5.2vw,52px);line-height:1.2;letter-spacing:-.025em;font-weight:700;margin:8px 0 14px}
-#detail{font-size:16px;color:#effaf6}
-.review{background:#503519}
-.review #status{color:#ffdc98}
-.examples{gap:8px;margin:24px 0;font-size:14px}
-footer{border-top:1px solid #cfd8d3;padding-top:18px;font-size:14px}
-@media(max-width:620px){.grid{grid-template-columns:1fr;gap:15px}header{gap:8px}.brand{font-size:11px;letter-spacing:1px}select{padding:7px}h1{margin-top:24px}}
+:root{color-scheme:light;--ink:#142f2c;--faint:#516961;--leaf:#10634e;--line:#d9e4dd;--mint:#e7f5ed;--gold:#885112;
+  font:16px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--ink);background:#f4f7f3}
+body,h1,p{margin:0}
+[hidden]{display:none!important}
+main{width:min(1080px,92%);margin:auto}
+header,.intro,.brand,.tabs,.row,.examples,.toolbar,footer,.label,.summary{display:flex;align-items:center;gap:12px}
+header,.intro,.row,.toolbar{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:22px 0}
+.brand{gap:11px;font-size:18px;font-weight:750;letter-spacing:.04em}
+.brand span{font-size:12px;letter-spacing:.14em;font-weight:650;color:var(--faint);border-left:1px solid #bfcfc6;padding-left:13px}
+.icon{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+select,input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:white;min-width:0}
+select,button{font-size:14px;cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;font-weight:600}
+button:hover,select:hover{background-color:#f1f9f4;border-color:#85b6a3}
+:focus-visible{outline:3px solid #2e9c7d;outline-offset:3px}
+.language{position:relative}
+.language svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+select{appearance:none;padding:8px 35px 8px 37px;font-weight:600}
+.language:after{position:absolute;right:16px;top:41%;width:6px;height:6px;content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.intro{margin:clamp(28px,5.8vh,64px) 0 28px;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.intro>div:first-child{flex:1 1 500px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.035em;line-height:1.2;font-weight:750;text-wrap:balance}
+#intro{margin-top:12px;color:var(--faint)}
+.tabs{background:#e5ece6;border-radius:13px;padding:5px;gap:2px}
+.tabs button{border:none;background:transparent;min-height:40px;padding:9px 17px;color:var(--faint)}
+.tabs button[aria-pressed=true]{color:var(--leaf);background:#fff;box-shadow:0 1px 4px #2345361c}
+.tabs button:hover{color:#002c21}
+.card{background:white;border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 32px #183e2d07,0 2px 5px #183e2d03}
+#single{display:grid;grid-template-columns:1.25fr 1fr;padding:12px;gap:10px}
+.inputs{min-width:0;padding:clamp(12px,2.3vw,28px)}
+.field+.field{margin-top:23px}
+.label{font-weight:650;gap:9px}
+.badge{font:700 12px/1.3 "Segoe UI",sans-serif;letter-spacing:.05em;color:#175649;border-radius:6px;padding:4px 7px;background:var(--mint)}
+.row{flex-wrap:wrap;gap:6px}
+small{font-size:13px;color:var(--leaf);overflow-wrap:anywhere}
+input,textarea{display:block;width:100%;font-size:18px;background:#f8faf8;padding:13px 16px;margin-top:10px;border-color:#cfddd5}
+input:focus,textarea:focus{border-color:#18775e;background:#fff;box-shadow:0 0 0 3px #e1f3e9;outline:none}
+.examples{padding-top:20px;margin-top:26px;border-top:1px solid var(--line);gap:8px;flex-wrap:wrap}
+.examples>span{font-size:13px;color:var(--faint);margin-right:3px}
+.examples button{font-size:13px;padding:7px 11px;border-radius:20px}
+.examples button[aria-pressed=true]{background:var(--mint);color:var(--leaf);border-color:#98c4b3}
+button.reset{margin-left:auto;background:none;border-color:transparent;color:var(--faint);padding:7px}
+button.reset:hover{color:var(--leaf);background:var(--mint)}
+.result{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;overflow:hidden;min-width:0;min-height:302px;overflow-wrap:anywhere;
+  color:#fff;background:linear-gradient(115deg,#0e4239,#136550);border-radius:15px;padding:clamp(24px,3vw,38px);--accent:#c6f993}
+.parcel{position:absolute;right:-1%;width:53%;top:43%;transform:translateY(-50%);z-index:-1}
+.wide .parcel{width:37%}
+#status{display:flex;align-items:center;gap:8px;color:#def8eb;font-size:15px;font-weight:600}
+#status svg{color:var(--accent);width:21px;height:21px}
+#answer{display:flex;align-items:baseline;gap:12px;color:var(--accent);font-size:clamp(72px,8vw,100px);line-height:1.15;font-weight:700;letter-spacing:-.045em;margin:12px 0 26px}
+#answer span{font-size:25px;letter-spacing:0;color:white;font-weight:600}
+#detail{font-size:17px;letter-spacing:.01em;border-top:1px solid #fff4;padding-top:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.review{background:linear-gradient(120deg,#5b3513,#79501f);--accent:#ffe092}
+.review .parcel{display:none}
+.review #answer{font-size:clamp(30px,3.3vw,42px);line-height:1.25}
+.review #status{color:#ffedcc}
+#batchPanel{padding:clamp(16px,3vw,34px)}
+.toolbar,.summary{flex-wrap:wrap}
+.toolbar label{font-size:18px;font-weight:700}
+#demoRows{background:var(--leaf);color:white}
+#demoRows:hover{background:#064438}
+#batchHint,#batchError{font-size:14px;color:var(--faint);margin-top:8px}
+#batchError{color:var(--gold);font-weight:600}
+textarea{font:16px/1.7 Consolas,"Microsoft YaHei",monospace;resize:vertical;tab-size:16;white-space:pre;overflow:auto}
+.summary{margin-top:23px;justify-content:space-between;gap:10px;font-size:15px;font-weight:650}
+.summary button[aria-pressed=true]{color:#75410f;border-color:#dbb36b;background:#fff7de}
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:16px;text-align:left;font-size:14px}
+th,td{padding:13px 9px;overflow-wrap:anywhere;border-bottom:1px solid var(--line);vertical-align:top;white-space:pre-wrap}
+th{font-size:13px;color:var(--faint);background:#f4f7f3}
+th:nth-child(1){width:6%}th:nth-child(4){width:15%}th:nth-child(5){width:31%}
+td:nth-child(4){font-weight:700;color:var(--leaf)}
+tr.flagged td:nth-child(4){color:var(--gold)}
+tr.flagged{background:#fffbf0}
+#empty{color:var(--faint);margin-top:18px}
+footer{font-size:14px;color:var(--faint);margin:25px 6px 40px;gap:8px;align-items:flex-start}
+footer svg{margin-top:2px}
+@media(max-width:1050px){.wide .parcel{display:none}}
+@media(max-width:900px){
+  .intro{gap:16px;margin-bottom:16px}
+  #single{grid-template-columns:1fr 1fr}
+  .examples{margin-top:20px;padding-top:15px}
+  .result{padding:22px}
+  .parcel{width:48%;right:0}
+}
+@media(max-width:740px){
+  header{padding:14px 0}.brand{font-size:16px}.brand span{display:none}
+  #single{grid-template-columns:1fr;padding:9px;gap:6px}
+  .result{min-height:222px}.parcel{max-width:185px;top:40%}
+  #answer{margin:5px 0 16px;font-size:66px}#answer span{font-size:21px}.review #answer{font-size:29px}
+  #detail{font-size:15px;padding-top:14px}
+  #intro{font-size:14px;margin-top:8px}
+  .intro{margin-top:24px}
+  .tabs{width:100%}.tabs button{flex:1;padding:7px}
+  input{font-size:16px;margin-top:7px;padding:10px}
+  .field+.field{margin-top:16px}
+  .examples{margin-top:16px;padding-top:13px;gap:6px}.examples>span{display:none}
+  .examples button{padding:7px 9px}.examples button.reset{margin:0}
+  footer{font-size:13px;margin-top:16px}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+  tbody,tr,td{display:block}
+  table{display:block}
+  tr{padding:10px;border-top:1px solid var(--line)}
+  td{border:0;padding:3px 0;display:grid;grid-template-columns:33% 1fr;gap:8px}
+  td:before{content:attr(data-label);font-size:12px;color:var(--faint);font-weight:500}
+}
+
+#demo-strip:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 32px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  color: white;
+  background: #164638;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.65;
+}
+#demo-strip a { color: #cdfba5; font-weight: 600; text-underline-offset: 3px; }
+#demo-strip a + a { margin-left: 14px; }
 </style>
 </head>
 <body>
+<aside id="demo-strip" hidden>
+  <span id="demo-info">在线演示 · 请只用虚构资料，刷新后重置</span>
+  <span><a id="demo-zip" href="https://github.com/werrqqf33-byte/ru-zh-pack-quantity/archive/refs/heads/main.zip" rel="noreferrer">下载离线版</a>
+  <a href="https://github.com/werrqqf33-byte/ru-zh-pack-quantity" target="_blank" rel="noreferrer">GitHub</a>
+  <a id="demo-issues" href="https://github.com/werrqqf33-byte/ru-zh-pack-quantity/issues" target="_blank" rel="noreferrer">反馈</a></span>
+</aside>
 <main>
 <header>
   <div class="brand">
-    <svg viewBox="0 0 36 36" fill="none" stroke="#146b5a" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-      <path d="M3 10 18 2l15 8v16l-15 8-15-8zM3 10l15 8 15-8M18 18v16M11 6l15 8v7"/>
+    <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill="#135748"/>
+      <path d="M8 14 20 8l12 6-12 6z" fill="#C6F993"/>
+      <path d="M8 16l11 5.5V33L8 27.5z" fill="white"/>
+      <path d="M32 16 21 21.5V33l11-5.5z" fill="#7FDBB0"/>
+      <path d="m14 11 12 6v5" stroke="#135748" stroke-width="2"/>
     </svg>
-    RU–ZH / PACK QUANTITY
+    RU–ZH <span>PACK QUANTITY</span>
   </div>
-  <select id="language" aria-label="语言 / Язык / Language">
-    <option value="zh-CN">中文</option><option value="ru">Русский</option><option value="en">English</option>
-  </select>
+  <div class="language">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+    <select id="language" aria-label="语言 / Язык / Language">
+      <option value="zh-CN">中文</option><option value="ru">Русский</option><option value="en">English</option>
+    </select>
+  </div>
 </header>
-<h1 id="title"></h1>
-<p class="sub" id="intro"></p>
-<div class="grid">
-  <label><span id="listingLabel"></span>
-    <input id="listing" value="Фильтры, 10 шт." maxlength="400" autocomplete="off" spellcheck="false">
-    <small id="listingEvidence"></small>
-  </label>
-  <label><span id="supplierLabel"></span>
-    <input id="supplier" value="白色 5片装" maxlength="400" autocomplete="off" spellcheck="false">
-    <small id="supplierEvidence"></small>
-  </label>
+<div class="intro">
+  <div><h1 id="title"></h1><p id="intro"></p></div>
+  <div class="tabs">
+    <button id="singleMode" aria-controls="single" aria-pressed="true">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>
+      <span id="one"></span>
+    </button>
+    <button id="batchMode" aria-controls="batchPanel" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/></svg>
+      <span id="many"></span>
+    </button>
+  </div>
 </div>
-<section class="result" id="result" aria-live="polite" aria-atomic="true">
-  <div id="status"></div><div id="answer"></div>
-  <p id="detail">请将 pack-quantity.js 和 index.html 放在同一目录。Keep both files together and enable JavaScript.</p>
+<section class="card" id="single" aria-labelledby="one">
+  <div class="inputs">
+    <div class="field">
+      <div class="row">
+        <label class="label" for="listing"><span class="badge">RU</span><span id="listingLabel"></span></label>
+        <small id="listingEvidence"></small>
+      </div>
+      <input id="listing" value="Фильтры, 10 шт." autocomplete="off" spellcheck="false" aria-describedby="listingEvidence">
+    </div>
+    <div class="field">
+      <div class="row">
+        <label class="label" for="supplier"><span class="badge">ZH</span><span id="supplierLabel"></span></label>
+        <small id="supplierEvidence"></small>
+      </div>
+      <input id="supplier" value="白色 5片装" autocomplete="off" spellcheck="false" aria-describedby="supplierEvidence">
+    </div>
+    <div class="examples">
+      <span id="try"></span>
+      <button id="pieces" data-example="0"></button>
+      <button id="pairs" data-example="1"></button>
+      <button id="equal" data-example="2"></button>
+      <button id="uneven" data-example="3"></button>
+      <button class="reset" id="clear"></button>
+    </div>
+  </div>
+  <div class="result" id="result" aria-live="polite" aria-atomic="true">
+    <svg class="parcel" viewBox="0 0 260 245" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="front" x2="0" y2="1"><stop stop-color="#cefbac"/><stop offset="1" stop-color="#99d594"/></linearGradient>
+        <linearGradient id="side" x2="0" y2="1"><stop stop-color="#8fd597"/><stop offset="1" stop-color="#54a284"/></linearGradient>
+      </defs>
+      <g stroke="#c2ffdd" stroke-opacity=".14">
+        <path d="m1 147 119-56 137 65-119 56zM1 171l119-56 137 65-119 56zM1 123l119-56 137 65-119 56z"/>
+        <path d="m40 108 120-56 103 49M41 193l120-56 100 47M95 37l138 65-119 56"/>
+      </g>
+      <path d="m45 161 91 46 99-49-94-41z" fill="#083c31" opacity=".65"/>
+      <path d="m61 76 74-37 75 37-74 37z" fill="#e6ffd2"/>
+      <path d="m61 76 75 37v83l-75-37z" fill="url(#front)"/>
+      <path d="m136 113 74-37v83l-74 37z" fill="url(#side)"/>
+      <path d="m91 61 15-7 75 37-15 7z" fill="#a1d599"/>
+      <path d="m166 98 15-7v29l-4-2-4 6-4-2-3 5z" fill="#417e67"/>
+      <path d="m98 57 75 37" stroke="#418c69" stroke-width="1.5"/>
+      <g transform="matrix(1 .49 0 1 75 110)">
+        <rect width="38" height="28" rx="3" fill="#fafff2"/>
+        <path d="M7 7h18m-18 5h24M7 18v5m3-5v5m6-5v5m4-5v5m3-5v5m3-5v5m6-5v5" stroke="#26624c" stroke-width="2"/>
+      </g>
+      <path d="M183 155v-16m-5 8 5-8 5 3m8 7v-16m-5 8 5-8 5 3m-23 26 23-12" stroke="#25614e" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M43 65v18m-9-9h18m161-45v13m-6-6h12m10 66v8m-4-4h8" stroke="#c6f993" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div id="status">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path id="mark" d="m7 12 3 3 7-7"/></svg>
+      <span id="statusText"></span>
+    </div>
+    <div id="answer"></div>
+    <p id="detail">请将 pack-quantity.js 和 index.html 放在同一目录。Keep both files together and enable JavaScript.</p>
+  </div>
 </section>
-<div class="examples">
-  <span id="try"></span>
-  <button type="button" data-sale="Фильтры, 10 шт." data-sku="白色 5片装">10 шт. / 5片装</button>
-  <button type="button" data-sale="Стельки, 2 пары" data-sku="一双装">2 пары / 一双装</button>
-  <button type="button" data-sale="Набор из 4 шт." data-sku="4件套">4 шт. / 4件套</button>
-  <button type="button" data-sale="3 шт." data-sku="2件套">3 шт. / 2件套</button>
-  <button type="button" id="clear" data-sale="" data-sku=""></button>
-</div>
-<footer id="note"></footer>
+<section id="batchPanel" class="card" aria-labelledby="many" hidden>
+  <div class="toolbar">
+    <label for="batch" id="paste"></label>
+    <div class="row"><button id="demoRows"></button><button id="erase" class="reset"></button></div>
+  </div>
+  <p id="batchHint"></p>
+  <textarea id="batch" rows="5" autocomplete="off" spellcheck="false" aria-describedby="batchHint batchError"></textarea>
+  <p id="batchError" role="alert" hidden></p>
+  <div class="summary">
+    <span id="stats" role="status"></span>
+    <button id="reviewOnly" aria-pressed="false"></button>
+  </div>
+  <table id="results" aria-labelledby="many" hidden>
+    <thead><tr><th id="lineNo" scope="col"></th><th id="sales" scope="col"></th><th id="supply" scope="col"></th><th id="count" scope="col"></th><th id="explain" scope="col"></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="empty" hidden></p>
+</section>
+<footer>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>
+  <span id="note"></span>
+</footer>
 </main>
 <script src="pack-quantity.js"></script>
 <script>
 "use strict";
 const byId = id => document.getElementById(id);
+const examples = [
+  ["Фильтры, 10 шт.", "白色 5片装"],
+  ["Стельки, 2 пары", "一双装"],
+  ["Набор из 4 шт.", "4件套"],
+  ["Крючки, 3 шт.", "2件套"],
+  ["Салфетки, 10 шт.", "300个/箱"]
+];
 const copy = {
   "zh-CN": {
-    title:"卖出一份，要采购几包？", intro:"输入商品标题和供货规格，核对两边的包装件数。每双按两件计算。",
-    listingLabel:"销售商品 · 每单一份", supplierLabel:"供货规格 · 每包", try:"试试示例", clear:"清空",
-    note:"仅在本机计算，不保存输入，也不会下单。采购前请核对商品、规格和识别出的文字。",
-    match:"识别到", missing:"未识别件数", status:"每卖出一份，建议采购", review:"请人工核实", flag:"件数待确认",
-    reason:"请检查两边是否有明确、唯一的件数，且数量可整除。最多计算 100 包。", units:"包", pc:"件", per:"件/包"
+    title:"卖出一份，要采购几包？", intro:"对照俄文商品标题和中文供货规格。每双、每对按两件计算。",
+    one:"单条核对", many:"批量核对", listingLabel:"销售商品标题", supplierLabel:"供货包装规格",
+    try:"试试", pieces:"多包", pairs:"双数换算", equal:"整套", uneven:"无法整除", clear:"清空",
+    note:"仅在本机计算，不保存输入或自动下单。采购前请核实商品、单位和识别出的文字。",
+    match:"识别到", missing:"未识别件数", status:"每售出一份，建议采购", review:"请人工核对", flag:"件数待确认",
+    units:"包", pc:"件", per:"件/包", noListing:"请在销售标题中注明每份件数。", noSupplier:"请注明单包件数。起订量和装箱量不能代替单包件数。",
+    mixed:"含组合、范围或小数，请确认每份的实际件数。", several:"识别到多个件数，请分别核对每种规格。", overflow:"数字过大，无法准确计算。",
+    limit:"需要超过 100 包，请重新核实规格。", remainder:"无法整包换算，请核对供货规格。",
+    paste:"粘贴表格中的两列", demoRows:"载入示例", batchHint:"第一列为销售标题，第二列为供货规格。用制表符分隔，无表头，每行一组。最多 100 行，每格 400 字。",
+    reviewOnly:"只看待核对", lineNo:"行", sales:"销售标题", supply:"供货规格", count:"采购量", explain:"换算或原因",
+    columns:"请检查原表格，这一行需要两列。", cellLength:"每项最多 400 字，请缩短后再试。", batchSize:"数据过长，请分批粘贴，每批最多 100 行，每格 400 字。",
+    quotedCells:"单元格请勿使用引号包裹或包含换行。", noIssues:"没有需要人工核对的行。", flagged:"待核对", total:"总行数", ready:"可换算"
   },
   ru: {
-    title:"Сколько упаковок купить для одной продажи?", intro:"Сравните количество в карточке товара и в упаковке поставщика. Одна пара считается за две штуки.",
-    listingLabel:"Товар на витрине", supplierLabel:"Упаковка поставщика", try:"Примеры", clear:"Очистить",
-    note:"Расчёт выполняется на устройстве. Данные не сохраняются, заказы не оформляются. Перед покупкой проверьте товар и единицы измерения.",
-    match:"Найдено", missing:"Количество не указано", status:"На одну продажу", review:"Проверьте вручную", flag:"Требуется уточнение",
-    reason:"Укажите одно количество с каждой стороны. Деление должно быть без остатка. Предел — 100 упаковок.", units:"уп.", pc:"шт.", per:"шт./уп."
+    title:"Сколько упаковок купить на одну продажу?", intro:"Сравните карточку товара с упаковкой поставщика. Одна пара — две штуки.",
+    one:"По одной", many:"Таблица", listingLabel:"Товар на витрине", supplierLabel:"Упаковка поставщика",
+    try:"Примеры", pieces:"Несколько", pairs:"Пары", equal:"Набор", uneven:"Остаток", clear:"Очистить",
+    note:"Расчёт на устройстве. Данные не сохраняются, заказы не оформляются. Проверьте товар и единицы измерения перед покупкой.",
+    match:"Найдено", missing:"Количество не найдено", status:"На одну продажу", review:"Проверьте вручную", flag:"Нужно уточнить",
+    units:"уп.", pc:"шт.", per:"шт./уп.", noListing:"Укажите количество штук в одной позиции на витрине.", noSupplier:"Укажите число штук в упаковке, а не в коробе или минимальной партии.",
+    mixed:"Уточните состав набора, диапазон или дробное значение.", several:"Найдено несколько значений. Проверьте варианты по отдельности.", overflow:"Слишком большое число для точного расчёта.",
+    limit:"Нужно более 100 упаковок. Проверьте данные.", remainder:"Деление с остатком. Проверьте фасовку.",
+    paste:"Вставьте два столбца", demoRows:"Загрузить пример", batchHint:"Товар и упаковка через табуляцию, без заголовков. Один товар в строке. До 100 строк, 400 символов в ячейке.",
+    reviewOnly:"Только на проверку", lineNo:"№", sales:"Товар", supply:"Упаковка", count:"Купить", explain:"Расчёт или причина",
+    columns:"В строке должно быть два столбца.", cellLength:"Не более 400 символов в поле.", batchSize:"Слишком много данных. До 100 строк, 400 символов в ячейке.",
+    quotedCells:"Уберите внешние кавычки и переносы строк в ячейках.", noIssues:"Нет строк для проверки.", flagged:"Проверить", total:"Строк", ready:"Рассчитано"
   },
   en: {
-    title:"How many packs for one sale?", intro:"Compare the listing quantity with one supplier pack. Each pair counts as two pieces.",
-    listingLabel:"Sales listing", supplierLabel:"Supplier pack", try:"Try an example", clear:"Clear",
+    title:"How many packs for one sale?", intro:"Compare a Russian listing with one Chinese supplier pack. A pair counts as two pieces.",
+    one:"Single", many:"Batch", listingLabel:"Sales listing", supplierLabel:"Supplier pack",
+    try:"Try", pieces:"Packs", pairs:"Pairs", equal:"Set", uneven:"Remainder", clear:"Clear",
     note:"Runs locally. No saved entries or automatic orders. Check the item, units and matched words before buying.",
     match:"Found", missing:"No count found", status:"Packs to buy per sale", review:"Check manually", flag:"Uncertain quantity",
-    reason:"Look for one clear count on each side and an exact division. The limit is 100 packs.", units:"packs", pc:"pcs", per:"pcs/pack"
+    units:"packs", pc:"pcs", per:"pcs/pack", noListing:"Specify the number of pieces per listing.", noSupplier:"Specify one pack, excluding carton and minimum order quantities.",
+    mixed:"Check the bundle, range or fractional quantity.", several:"Multiple counts found. Check each variant separately.", overflow:"Number too large for an exact result.",
+    limit:"More than 100 packs needed. Check both quantities.", remainder:"Does not divide evenly. Check the pack size.",
+    paste:"Paste two spreadsheet columns", demoRows:"Load example", batchHint:"Listing and supplier pack, separated by a tab. One item per line, no header. Up to 100 rows and 400 characters per cell.",
+    reviewOnly:"Show only issues", lineNo:"Row", sales:"Listing", supply:"Supplier pack", count:"Buy", explain:"Calculation or issue",
+    columns:"Expected two columns in this row.", cellLength:"Use up to 400 characters per field.", batchSize:"Paste up to 100 rows at a time, with at most 400 characters per cell.",
+    quotedCells:"Remove wrapping quotes and line breaks within cells.", noIssues:"No rows need review.", flagged:"Review", total:"Rows", ready:"Calculated"
   }
 };
-function render() {
-  const lang = byId("language").value;
-  const t = copy[lang];
-  document.documentElement.lang = lang;
-  document.title = t.title + " · RU–ZH";
-  for (const key of ["title","intro","listingLabel","supplierLabel","try","clear","note"]) byId(key).textContent = t[key];
-  const r = resolvePackQuantity(byId("listing").value, byId("supplier").value);
-  const evidence = value => value ? t.match + " · " + value : t.missing;
+let t;
+let issuesOnly = false;
+function unit(value) {
+  return t === copy.en && value === 1 ? "pack" : t.units;
+}
+function explain(r) {
+  if (r.reasonCode === "remainder") return r.sourcePackCount + " ÷ " + r.skuPackCount + " · " + t.remainder;
+  if (r.reasonCode) return t[r.reasonCode];
+  const pc = t === copy.en && r.sourcePackCount === 1 ? "pc" : t.pc;
+  const per = t === copy.en && r.skuPackCount === 1 ? "pc/pack" : t.per;
+  return r.sourcePackCount + " " + pc + " ÷ " + r.skuPackCount + " " + per + " = " + r.procurementQuantity + " " + unit(r.procurementQuantity);
+}
+function renderSingle() {
+  const listing = byId("listing").value;
+  const supplier = byId("supplier").value;
+  const tooLong = listing.length > MAX_CELL_LENGTH || supplier.length > MAX_CELL_LENGTH;
+  const r = tooLong ? { reasonCode: "cellLength", status: "ambiguous" } : resolvePackQuantity(listing, supplier);
+  const evidence = value => tooLong ? "" : value ? t.match + " · " + value : t.missing;
   byId("listingEvidence").textContent = evidence(r.sourceEvidence);
   byId("supplierEvidence").textContent = evidence(r.skuEvidence);
   const review = r.status === "ambiguous";
-  const unit = lang === "en" && r.procurementQuantity === 1 ? "pack" : t.units;
   byId("result").classList.toggle("review", review);
-  byId("status").textContent = review ? t.flag : t.status;
-  byId("answer").textContent = review ? t.review : r.procurementQuantity + " " + unit;
-  byId("detail").textContent = review ? (lang === "zh-CN" ? r.reason : t.reason)
-    : r.sourcePackCount + " " + t.pc + " ÷ " + r.skuPackCount + " " + t.per + " = " + r.procurementQuantity + " " + unit;
+  byId("result").classList.toggle("wide", r.procurementQuantity >= 10);
+  byId("statusText").textContent = review ? t.flag : t.status;
+  byId("mark").setAttribute("d", review ? "M12 6v7m0 4v.1" : "m7 12 3 3 7-7");
+  byId("answer").textContent = review ? t.review : r.procurementQuantity;
+  if (!review) {
+    const label = document.createElement("span");
+    label.textContent = unit(r.procurementQuantity);
+    byId("answer").append(label);
+  }
+  byId("detail").textContent = explain(r);
+  for (const button of document.querySelectorAll("[data-example]")) {
+    const [a,b] = examples[button.dataset.example];
+    button.setAttribute("aria-pressed", a === listing && b === supplier);
+  }
 }
-for (const field of document.querySelectorAll("input,select")) field.addEventListener("input", render);
-for (const button of document.querySelectorAll("button")) button.addEventListener("click", () => {
-  byId("listing").value = button.dataset.sale;
-  byId("supplier").value = button.dataset.sku;
-  render();
-  if (button.id === "clear") byId("listing").focus();
-});
-render();
+const headings = ["lineNo","sales","supply","count","explain"];
+function renderBatch() {
+  const body = byId("rows");
+  body.replaceChildren();
+  byId("batchError").hidden = byId("results").hidden = byId("empty").hidden = true;
+  byId("batchError").textContent = "";
+  byId("stats").textContent = "";
+  byId("reviewOnly").hidden = !issuesOnly;
+  let rows;
+  try {
+    rows = comparePackRows(byId("batch").value);
+  } catch (error) {
+    if (!(error instanceof RangeError || error instanceof SyntaxError) || !t[error.message]) throw error;
+    byId("batchError").hidden = false;
+    byId("batchError").textContent = t[error.message];
+    return;
+  }
+  let flagged = 0;
+  for (const row of rows) {
+    const r = row.result;
+    const review = !r || r.status === "ambiguous";
+    if (review) flagged++;
+    if (issuesOnly && !review) continue;
+    const line = body.insertRow();
+    line.classList.toggle("flagged", review);
+    const values = [row.line, row.listing || "—", row.supplier || "—",
+      review ? t.flagged : r.procurementQuantity + " " + unit(r.procurementQuantity),
+      row.error ? t[row.error] : explain(r)];
+    values.forEach((value, i) => {
+      const cell = line.insertCell();
+      cell.dataset.label = t[headings[i]];
+      cell.textContent = value;
+    });
+  }
+  byId("stats").textContent = [t.total + " " + rows.length, t.ready + " " + (rows.length - flagged), t.flagged + " " + flagged].join("  ·  ");
+  byId("reviewOnly").hidden = !rows.length && !issuesOnly;
+  byId("reviewOnly").setAttribute("aria-pressed", issuesOnly);
+  byId("results").hidden = !body.rows.length;
+  byId("empty").hidden = !rows.length || !!body.rows.length;
+  byId("empty").textContent = t.noIssues;
+}
+function translate() {
+  const lang = byId("language").value;
+  t = copy[lang];
+  if (location.protocol === "https:" || location.protocol === "http:") {
+    byId("demo-strip").hidden = false;
+    const [info, zip, feedback] = {
+      "zh-CN": ["在线演示 · 请只用虚构资料，刷新后重置", "下载离线版", "反馈"],
+      en: ["Demo · Use fictional examples only. Reload to reset.", "Download ZIP", "Feedback"],
+      ru: ["Демо · Используйте вымышленные примеры. Обновите страницу для сброса.", "Скачать ZIP", "Отзывы"],
+    }[lang];
+    byId("demo-info").textContent = info;
+    byId("demo-zip").textContent = zip;
+    byId("demo-issues").textContent = feedback;
+  }
+  document.documentElement.lang = lang;
+  document.title = t.title + " · RU–ZH";
+  for (const key of ["title","intro","one","many","listingLabel","supplierLabel","try","pieces","pairs","equal","uneven",
+    "clear","note","paste","demoRows","batchHint","reviewOnly",...headings]) byId(key).textContent = t[key];
+  byId("erase").textContent = t.clear;
+  renderSingle();
+  renderBatch();
+}
+function mode(batch) {
+  byId("single").hidden = batch;
+  byId("batchPanel").hidden = !batch;
+  byId("batchMode").setAttribute("aria-pressed", batch);
+  byId("singleMode").setAttribute("aria-pressed", !batch);
+}
+byId("language").addEventListener("change", translate);
+byId("singleMode").onclick = () => mode(false);
+byId("batchMode").onclick = () => mode(true);
+for (const field of ["listing","supplier"]) byId(field).addEventListener("input", renderSingle);
+for (const button of document.querySelectorAll("[data-example]")) button.onclick = () => {
+  [byId("listing").value, byId("supplier").value] = examples[button.dataset.example];
+  renderSingle();
+};
+byId("clear").onclick = () => {
+  byId("listing").value = byId("supplier").value = "";
+  renderSingle();
+  byId("listing").focus();
+};
+byId("batch").addEventListener("input", renderBatch);
+byId("demoRows").onclick = () => {
+  byId("batch").value = examples.map(pair => pair.join("\t")).join("\n");
+  issuesOnly = false;
+  renderBatch();
+};
+byId("reviewOnly").onclick = () => {
+  issuesOnly = !issuesOnly;
+  renderBatch();
+};
+byId("erase").onclick = () => {
+  byId("batch").value = "";
+  issuesOnly = false;
+  renderBatch();
+  byId("batch").focus();
+};
+translate();
+if (location.protocol.startsWith("http")) byId("demoRows").click();
 </script>
 </body>
 </html>

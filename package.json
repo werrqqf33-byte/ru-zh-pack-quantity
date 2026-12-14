@@ -1,6 +1,6 @@
 {
   "name": "ru-zh-pack-quantity",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Check how many Chinese supplier packs match one Russian marketplace listing.",
   "license": "MIT",
   "type": "commonjs",

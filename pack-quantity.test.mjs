@@ -55,3 +55,24 @@ for (const [listing, supplier] of [
 assert.equal(resolvePackQuantity("100 шт.", "1件套").procurementQuantity, 100);
 assert.equal(resolvePackQuantity("101 шт.", "1件套").status, "ambiguous");
 console.log("Pack quantity checks passed.");
+
+const { comparePackRows } = pack;
+const rows = comparePackRows("Фильтры, 10 шт.\t5片装\r\n\r\nСтельки, 2 пары\t一双装\r\n3 шт.\t2件套\r\n");
+assert.deepEqual(rows.map(row => [row.line, row.result.procurementQuantity]), [[1, 2], [3, 2], [4, 0]]);
+assert.equal(rows[2].result.reasonCode, "remainder");
+assert.deepEqual(comparePackRows("\r\n\t\n"), []);
+assert.equal(comparePackRows("4 шт.,2件套")[0].error, "columns");
+assert.equal(comparePackRows("4 шт.\t2件套\t二件装")[0].error, "columns");
+assert.equal(comparePackRows("2 шт.\t")[0].result.reasonCode, "noSupplier");
+assert.equal(comparePackRows("\t2件套")[0].result.reasonCode, "noListing");
+assert.equal(comparePackRows("2 шт.\t" + "2".repeat(401))[0].error, "cellLength");
+assert.equal(comparePackRows("2 шт.\t1件套\n".repeat(100)).length, 100);
+assert.throws(() => comparePackRows("2 шт.\t1件套\n".repeat(101)), /batchSize/);
+assert.throws(() => comparePackRows("x".repeat(80301)), /batchSize/);
+assert.throws(() => comparePackRows('4 шт.\t"2件套\n6 шт.\t3件套"\n'), /quotedCells/);
+for (const listing of ["1/2 шт.", "2*5 пар", "3＋2 шт.", "３．５ pairs", "2 x 4 items"]) {
+  const result = resolvePackQuantity(listing, "1件套");
+  assert.equal(result.status, "ambiguous", listing);
+  assert.equal(result.procurementQuantity, 0);
+}
+console.log("Batch quantity checks passed.");

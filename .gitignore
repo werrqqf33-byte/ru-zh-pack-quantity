@@ -1,0 +1,11 @@
+# Keep local workspaces, exports and credentials out of commits.
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/index.html
+!/pack-quantity.js
+!/pack-quantity.test.mjs
+!/package.json
+!/packs.png
+!/packs-table.png

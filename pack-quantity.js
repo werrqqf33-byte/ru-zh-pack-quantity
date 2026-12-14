@@ -2,6 +2,8 @@
 
 // Kept as a classic script so the demo also works directly from a local folder.
 const MAX_PROCUREMENT_QUANTITY = 100;
+const MAX_BATCH_ROWS = 100;
+const MAX_CELL_LENGTH = 400;
 
 const CHINESE_DIGITS = {
   零: 0,
@@ -105,6 +107,7 @@ function resolvePackQuantity(sourceText, skuText, requireSkuQuantity = true) {
   const skuEvidence = skuEvidenceRows.map((item) => item.evidence).join(" / ");
   if ([...sourceCounts, ...skuCounts].some(count => !Number.isSafeInteger(count))) {
     return { sourcePackCount: 0, skuPackCount: 0, procurementQuantity: 0, status: "ambiguous", sourceEvidence, skuEvidence,
+      reasonCode: "overflow",
       reason: `商品件数超过可准确计算的范围，请核实原文（来源商品：${sourceEvidence || "未标明"}，供货规格：${skuEvidence || "未标明"}）。` };
   }
 
@@ -116,6 +119,7 @@ function resolvePackQuantity(sourceText, skuText, requireSkuQuantity = true) {
       status: "ambiguous",
       sourceEvidence,
       skuEvidence,
+      reasonCode: "several",
       reason: `来源商品销售数量或供货包装数量不唯一（来源商品：${sourceCounts.join("/") || "未标明"}，供货规格：${skuCounts.join("/") || "未标明"}）。`,
     };
   }
@@ -123,7 +127,9 @@ function resolvePackQuantity(sourceText, skuText, requireSkuQuantity = true) {
   const sourcePackCount = sourceCounts[0] || 1;
   const skuPackCount = skuCounts[0] || 1;
   const unclear = [sourceText, skuText].some(value =>
-    /\d\s*(?:[+＋×xх–—~-]|[.,])\s*\d+\s*(?:шт|件|个|пары?|pcs?|双|只|片|对)|\d+\s*[+＋]\s*\d+/iu.test(value || "")
+    /\d\s*[+×*xх–—~.,/-]\s*\d+\s*(?:шт|件|个|пар|pieces?|items?|pairs?|pcs?|双|只|片|对|支|条|卷|枚|粒|贴|таблет|пластыр|упаков|предм)|\d+\s*\+\s*\d+/iu.test(
+      String(value || "").normalize("NFKC")
+    )
   );
   if (requireSkuQuantity && (!sourceCounts.length || !skuCounts.length || unclear)) {
     return {
@@ -133,6 +139,7 @@ function resolvePackQuantity(sourceText, skuText, requireSkuQuantity = true) {
       status: "ambiguous",
       sourceEvidence,
       skuEvidence,
+      reasonCode: unclear ? "mixed" : !sourceCounts.length ? "noListing" : "noSupplier",
       reason: unclear
         ? "含组合、范围或小数，请核实每份的实际件数。"
         : !sourceCounts.length
@@ -148,6 +155,7 @@ function resolvePackQuantity(sourceText, skuText, requireSkuQuantity = true) {
       status: "ambiguous",
       sourceEvidence,
       skuEvidence,
+      reasonCode: "remainder",
       reason: `来源商品每单销售${sourcePackCount}件，供货规格每份包含${skuPackCount}件，无法整数换算采购数量。`,
     };
   }
@@ -155,6 +163,7 @@ function resolvePackQuantity(sourceText, skuText, requireSkuQuantity = true) {
   const procurementQuantity = Math.max(1, sourcePackCount / skuPackCount);
   if (procurementQuantity > MAX_PROCUREMENT_QUANTITY) {
     return { sourcePackCount, skuPackCount, procurementQuantity: 0, status: "ambiguous", sourceEvidence, skuEvidence,
+      reasonCode: "limit",
       reason: `来源商品每单销售${sourcePackCount}件，当前供货规格需采购${procurementQuantity}份，超过每单${MAX_PROCUREMENT_QUANTITY}份的核价范围，请核实包装或选择大包装规格。` };
   }
   return {
@@ -170,6 +179,40 @@ function resolvePackQuantity(sourceText, skuText, requireSkuQuantity = true) {
   };
 }
 
+/**
+ * Compare a two-column tab-separated paste with no header or quoted cells.
+ * Keep the original spreadsheet line number when skipping empty rows.
+ * Reject oversized input as a whole so partial results never look complete.
+ */
+function comparePackRows(value) {
+  const input = String(value ?? "").replace(/\r\n?/g, "\n");
+  if (input.length > MAX_BATCH_ROWS * (MAX_CELL_LENGTH * 2 + 3)) {
+    throw new RangeError("batchSize");
+  }
+  const lines = input.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  if (lines.length > MAX_BATCH_ROWS) throw new RangeError("batchSize");
+  // Spreadsheet applications quote cells containing tabs or newlines.
+  // Splitting a multiline quoted value could manufacture valid-looking rows.
+  if (/(?:^|[\n\t])[^\S\n\t]*"/u.test(input)) throw new SyntaxError("quotedCells");
+  const rows = [];
+  lines.forEach((line, index) => {
+    if (!line.trim()) return;
+    const cells = line.split("\t");
+    const row = { line: index + 1, listing: "", supplier: "", error: "", result: null };
+    if (cells.length !== 2) {
+      row.error = "columns";
+    } else if (cells.some(cell => cell.length > MAX_CELL_LENGTH)) {
+      row.error = "cellLength";
+    } else {
+      [row.listing, row.supplier] = cells.map(cell => cell.trim());
+      row.result = resolvePackQuantity(row.listing, row.supplier);
+    }
+    rows.push(row);
+  });
+  return rows;
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { extractExplicitPackCountEvidence, resolvePackQuantity };
+  module.exports = { extractExplicitPackCountEvidence, resolvePackQuantity, comparePackRows };
 }
