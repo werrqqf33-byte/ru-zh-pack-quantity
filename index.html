@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>中俄包装件数校验 · RU–ZH</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#142f30;background:#f5f6f2;line-height:1.55}
+body{margin:0}
+main{width:min(940px,92%);margin:clamp(22px,6vh,72px) auto}
+header,.examples,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #cfd8d3;padding-bottom:18px}
+.brand{font-size:13px;letter-spacing:1.5px;font-weight:750}
+svg{width:34px;height:34px}
+select,input,button{font:inherit;color:inherit;border:1px solid #cbd6d1;border-radius:9px;background:white}
+button,select{padding:8px 13px;cursor:pointer;font-size:14px}
+button:hover{background:#e5f2eb;border-color:#1e735e}
+:focus-visible{outline:3px solid #39a389;outline-offset:3px}
+h1{font-size:clamp(26px,4.8vw,44px);line-height:1.18;letter-spacing:-.035em;margin:36px 0 12px}
+p{margin:0}
+.sub,footer,small,.examples{color:#496362}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:30px 0 20px}
+label{display:block;font-weight:650;min-width:0}
+input{width:100%;font-size:18px;font-weight:450;padding:16px 14px;display:block;margin:9px 0}
+small{display:block;overflow-wrap:anywhere;font-weight:450;font-size:14px}
+.result{background:#103e3b;color:#fff;padding:clamp(22px,4vw,38px);border-radius:18px;overflow-wrap:anywhere}
+#status{font-size:14px;font-weight:600;color:#b1e7d7}
+#answer{font-size:clamp(30px,5.2vw,52px);line-height:1.2;letter-spacing:-.025em;font-weight:700;margin:8px 0 14px}
+#detail{font-size:16px;color:#effaf6}
+.review{background:#503519}
+.review #status{color:#ffdc98}
+.examples{gap:8px;margin:24px 0;font-size:14px}
+footer{border-top:1px solid #cfd8d3;padding-top:18px;font-size:14px}
+@media(max-width:620px){.grid{grid-template-columns:1fr;gap:15px}header{gap:8px}.brand{font-size:11px;letter-spacing:1px}select{padding:7px}h1{margin-top:24px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" fill="none" stroke="#146b5a" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10 18 2l15 8v16l-15 8-15-8zM3 10l15 8 15-8M18 18v16M11 6l15 8v7"/>
+    </svg>
+    RU–ZH / PACK QUANTITY
+  </div>
+  <select id="language" aria-label="语言 / Язык / Language">
+    <option value="zh-CN">中文</option><option value="ru">Русский</option><option value="en">English</option>
+  </select>
+</header>
+<h1 id="title"></h1>
+<p class="sub" id="intro"></p>
+<div class="grid">
+  <label><span id="listingLabel"></span>
+    <input id="listing" value="Фильтры, 10 шт." maxlength="400" autocomplete="off" spellcheck="false">
+    <small id="listingEvidence"></small>
+  </label>
+  <label><span id="supplierLabel"></span>
+    <input id="supplier" value="白色 5片装" maxlength="400" autocomplete="off" spellcheck="false">
+    <small id="supplierEvidence"></small>
+  </label>
+</div>
+<section class="result" id="result" aria-live="polite" aria-atomic="true">
+  <div id="status"></div><div id="answer"></div>
+  <p id="detail">请将 pack-quantity.js 和 index.html 放在同一目录。Keep both files together and enable JavaScript.</p>
+</section>
+<div class="examples">
+  <span id="try"></span>
+  <button type="button" data-sale="Фильтры, 10 шт." data-sku="白色 5片装">10 шт. / 5片装</button>
+  <button type="button" data-sale="Стельки, 2 пары" data-sku="一双装">2 пары / 一双装</button>
+  <button type="button" data-sale="Набор из 4 шт." data-sku="4件套">4 шт. / 4件套</button>
+  <button type="button" data-sale="3 шт." data-sku="2件套">3 шт. / 2件套</button>
+  <button type="button" id="clear" data-sale="" data-sku=""></button>
+</div>
+<footer id="note"></footer>
+</main>
+<script src="pack-quantity.js"></script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const copy = {
+  "zh-CN": {
+    title:"卖出一份，要采购几包？", intro:"输入商品标题和供货规格，核对两边的包装件数。每双按两件计算。",
+    listingLabel:"销售商品 · 每单一份", supplierLabel:"供货规格 · 每包", try:"试试示例", clear:"清空",
+    note:"仅在本机计算，不保存输入，也不会下单。采购前请核对商品、规格和识别出的文字。",
+    match:"识别到", missing:"未识别件数", status:"每卖出一份，建议采购", review:"请人工核实", flag:"件数待确认",
+    reason:"请检查两边是否有明确、唯一的件数，且数量可整除。最多计算 100 包。", units:"包", pc:"件", per:"件/包"
+  },
+  ru: {
+    title:"Сколько упаковок купить для одной продажи?", intro:"Сравните количество в карточке товара и в упаковке поставщика. Одна пара считается за две штуки.",
+    listingLabel:"Товар на витрине", supplierLabel:"Упаковка поставщика", try:"Примеры", clear:"Очистить",
+    note:"Расчёт выполняется на устройстве. Данные не сохраняются, заказы не оформляются. Перед покупкой проверьте товар и единицы измерения.",
+    match:"Найдено", missing:"Количество не указано", status:"На одну продажу", review:"Проверьте вручную", flag:"Требуется уточнение",
+    reason:"Укажите одно количество с каждой стороны. Деление должно быть без остатка. Предел — 100 упаковок.", units:"уп.", pc:"шт.", per:"шт./уп."
+  },
+  en: {
+    title:"How many packs for one sale?", intro:"Compare the listing quantity with one supplier pack. Each pair counts as two pieces.",
+    listingLabel:"Sales listing", supplierLabel:"Supplier pack", try:"Try an example", clear:"Clear",
+    note:"Runs locally. No saved entries or automatic orders. Check the item, units and matched words before buying.",
+    match:"Found", missing:"No count found", status:"Packs to buy per sale", review:"Check manually", flag:"Uncertain quantity",
+    reason:"Look for one clear count on each side and an exact division. The limit is 100 packs.", units:"packs", pc:"pcs", per:"pcs/pack"
+  }
+};
+function render() {
+  const lang = byId("language").value;
+  const t = copy[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title + " · RU–ZH";
+  for (const key of ["title","intro","listingLabel","supplierLabel","try","clear","note"]) byId(key).textContent = t[key];
+  const r = resolvePackQuantity(byId("listing").value, byId("supplier").value);
+  const evidence = value => value ? t.match + " · " + value : t.missing;
+  byId("listingEvidence").textContent = evidence(r.sourceEvidence);
+  byId("supplierEvidence").textContent = evidence(r.skuEvidence);
+  const review = r.status === "ambiguous";
+  const unit = lang === "en" && r.procurementQuantity === 1 ? "pack" : t.units;
+  byId("result").classList.toggle("review", review);
+  byId("status").textContent = review ? t.flag : t.status;
+  byId("answer").textContent = review ? t.review : r.procurementQuantity + " " + unit;
+  byId("detail").textContent = review ? (lang === "zh-CN" ? r.reason : t.reason)
+    : r.sourcePackCount + " " + t.pc + " ÷ " + r.skuPackCount + " " + t.per + " = " + r.procurementQuantity + " " + unit;
+}
+for (const field of document.querySelectorAll("input,select")) field.addEventListener("input", render);
+for (const button of document.querySelectorAll("button")) button.addEventListener("click", () => {
+  byId("listing").value = button.dataset.sale;
+  byId("supplier").value = button.dataset.sku;
+  render();
+  if (button.id === "clear") byId("listing").focus();
+});
+render();
+</script>
+</body>
+</html>
